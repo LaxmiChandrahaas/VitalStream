@@ -25,7 +25,7 @@ function App() {
 
   // WebSockets
   useEffect(() => {
-    const wsVitals = new WebSocket('ws://localhost:8000/ws/vitals');
+    const wsVitals = new WebSocket('wss://vitalstream-production-5fac0338.up.railway.app/ws/vitals');
     wsVitals.onmessage = (event) => {
       const data = JSON.parse(event.data);
       setSepsisRisk(data.risk);
@@ -40,7 +40,7 @@ function App() {
       }
     };
 
-    const wsEcg = new WebSocket('ws://localhost:8000/ws/ecg');
+    const wsEcg = new WebSocket('wss://vitalstream-production-5fac0338.up.railway.app/ws/ecg');
     wsEcg.onmessage = (event) => {
       const data = JSON.parse(event.data);
       setEcgPred(data.pred);
