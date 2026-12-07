@@ -41,7 +41,7 @@ def main():
             probs = torch.softmax(logits, dim=1)[0].tolist()
             pred_class = int(np.argmax(probs))
             
-        out = {"pred": pred_class, "probs": json.dumps(probs), "ts": payload["ts"]}
+        out = {"pred": pred_class, "probs": json.dumps(probs), "beat": payload["beat"], "ts": payload["ts"]}
         r.xadd("ecg_risk", out, maxlen=100)
 
 if __name__ == "__main__":

@@ -1,6 +1,7 @@
 from fastapi import FastAPI, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
 import redis.asyncio as redis
+import json
 
 app = FastAPI()
 app.add_middleware(
@@ -15,18 +16,27 @@ async def ws_vitals(ws: WebSocket):
     last_id = "$"
     try:
         while True:
-            res = await r.xread({"sepsis_risk": last_id}, count=1, block=0)
-            if res:
-                msgs = res[0][1]
+            # Read risk
+            res_risk = await r.xread({"sepsis_risk": last_id}, count=1, block=0)
+            if res_risk:
+                msgs = res_risk[0][1]
                 last_id = msgs[0][0]
                 payload = msgs[0][1]
                 
-                # Convert strings back to numbers for the frontend
                 payload["risk"] = float(payload["risk"])
                 payload["ts"] = float(payload["ts"])
+                if "shap" in payload:
+                    payload["shap"] = json.loads(payload["shap"])
+                
+                # Fetch latest vitals separately to ensure they are fresh
+                vitals_res = await r.xrevrange("vitals", count=1)
+                if vitals_res:
+                    v_payload = vitals_res[0][1]
+                    for k in ["HR", "O2Sat", "Temp", "SBP", "MAP", "DBP", "Resp"]:
+                        payload[k] = float(v_payload.get(k, 0.0))
                 
                 await ws.send_json(payload)
-    except:
+    except Exception:
         pass
 
 @app.websocket("/ws/ecg")
@@ -45,6 +55,10 @@ async def ws_ecg(ws: WebSocket):
                 payload["probs"] = [float(x) for x in eval(payload["probs"])]
                 payload["ts"] = float(payload["ts"])
                 
+                # Ensure beat is parsed correctly
+                if "beat" in payload:
+                    payload["beat"] = json.loads(payload["beat"])
+                
                 await ws.send_json(payload)
-    except:
+    except Exception:
         pass
