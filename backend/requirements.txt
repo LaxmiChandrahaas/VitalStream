@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+redis
+xgboost
+numpy
+pandas
+shap
+torch
+websockets

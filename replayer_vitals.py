@@ -1,18 +1,12 @@
-import time, sys, json
+import os, time, sys, json
 import pandas as pd
 import redis
 import glob
-import os
+
+REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379")
+r = redis.Redis.from_url(REDIS_URL, decode_responses=True)
 
 def main(patient_id="P1", speed=1.0):
-    print("Connecting to Redis...")
-    r = redis.Redis(host="localhost", port=6380, decode_responses=True) # <-- CHANGED HERE
-    try:
-        r.ping()
-    except:
-        print("ERROR: Redis is not running.")
-        exit()
-
     print("Finding a Sepsis patient...")
     files = sorted(glob.glob("data/training_setA/*.psv"))[:2000]
     path = None

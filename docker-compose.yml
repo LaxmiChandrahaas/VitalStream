@@ -1,0 +1,64 @@
+version: '3.8'
+
+services:
+  # 1. The Database
+  redis:
+    image: redis:alpine
+    ports:
+      - "6379:6379"
+
+  # 2. The Backend API
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    depends_on:
+      - redis
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    volumes:
+      - ./models:/app/models
+      - ./data:/app/data
+
+  # 3. The Replayers (Faucets)
+  replayer-vitals:
+    build: ./backend
+    command: python replayer_vitals.py
+    depends_on:
+      - redis
+    volumes:
+      - ./data:/app/data
+
+  replayer-ecg:
+    build: ./backend
+    command: python replayer_ecg.py
+    depends_on:
+      - redis
+    volumes:
+      - ./data:/app/data
+
+  # 4. The Workers (AI)
+  worker-sepsis:
+    build: ./backend
+    command: python worker_sepsis.py
+    depends_on:
+      - redis
+    volumes:
+      - ./models:/app/models
+
+  worker-ecg:
+    build: ./backend
+    command: python worker_ecg.py
+    depends_on:
+      - redis
+    volumes:
+      - ./models:/app/models
+
+  # 5. The Frontend
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend

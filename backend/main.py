@@ -1,14 +1,17 @@
+import os
+import json
 from fastapi import FastAPI, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
 import redis.asyncio as redis
-import json
 
 app = FastAPI()
 app.add_middleware(
     CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"]
 )
 
-r = redis.Redis(host="localhost", port=6380, decode_responses=True)
+# Use Railway URL if it exists, otherwise fallback to local
+REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379")
+r = redis.Redis.from_url(REDIS_URL, decode_responses=True)
 
 @app.websocket("/ws/vitals")
 async def ws_vitals(ws: WebSocket):
@@ -16,7 +19,6 @@ async def ws_vitals(ws: WebSocket):
     last_id = "$"
     try:
         while True:
-            # Read risk
             res_risk = await r.xread({"sepsis_risk": last_id}, count=1, block=0)
             if res_risk:
                 msgs = res_risk[0][1]
@@ -28,7 +30,6 @@ async def ws_vitals(ws: WebSocket):
                 if "shap" in payload:
                     payload["shap"] = json.loads(payload["shap"])
                 
-                # Fetch latest vitals separately to ensure they are fresh
                 vitals_res = await r.xrevrange("vitals", count=1)
                 if vitals_res:
                     v_payload = vitals_res[0][1]
@@ -55,7 +56,6 @@ async def ws_ecg(ws: WebSocket):
                 payload["probs"] = [float(x) for x in eval(payload["probs"])]
                 payload["ts"] = float(payload["ts"])
                 
-                # Ensure beat is parsed correctly
                 if "beat" in payload:
                     payload["beat"] = json.loads(payload["beat"])
                 

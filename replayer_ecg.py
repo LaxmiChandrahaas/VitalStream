@@ -1,9 +1,11 @@
-import time, sys, json
+import os, time, sys, json
 import numpy as np
 import redis
 
+REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379")
+r = redis.Redis.from_url(REDIS_URL, decode_responses=True)
+
 def main(speed=0.5):
-    r = redis.Redis(host="localhost", port=6380, decode_responses=True)
     print("Loading ECG data...")
     d = np.load("data/ecg_beats.npz")
     X, y = d["X"], d["y"]
@@ -12,7 +14,7 @@ def main(speed=0.5):
     i = 0
     while True:
         payload = {
-            "beat": json.dumps(X[i].tolist()), # <--- CHANGED: Convert list to JSON string
+            "beat": json.dumps(X[i].tolist()),
             "true_class": int(y[i]),
             "ts": time.time(),
         }

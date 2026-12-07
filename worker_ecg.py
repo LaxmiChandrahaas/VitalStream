@@ -1,8 +1,11 @@
-import json, time
+import os, json, time
 import redis
 import torch
 import numpy as np
 import torch.nn as nn
+
+REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379")
+r = redis.Redis.from_url(REDIS_URL, decode_responses=True)
 
 class Net(nn.Module):
     def __init__(self):
@@ -16,7 +19,6 @@ class Net(nn.Module):
     def forward(self, x): return self.c(self.f(x).flatten(1))
 
 def main():
-    r = redis.Redis(host="localhost", port=6380, decode_responses=True)
     print("Loading ECG model...")
     model = torch.jit.load("models/ecg_model.pt")
     model.eval()
@@ -32,7 +34,6 @@ def main():
         msg_id, payload = msgs[0]
         last_id = msg_id
         
-        # Parse the JSON string back into a list
         beat_list = json.loads(payload["beat"])
         beat = torch.tensor([beat_list], dtype=torch.float32).unsqueeze(1)
         
