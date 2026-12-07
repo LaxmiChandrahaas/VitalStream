@@ -1,0 +1,85 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+
+body {
+  margin: 0;
+  background-color: #0d1117;
+  color: #c9d1d9;
+  font-family: 'Inter', sans-serif;
+}
+
+.dashboard { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+header { text-align: center; margin-bottom: 2rem; }
+header h1 { margin: 0; font-size: 2.5rem; color: #ffffff; }
+header p { color: #8b949e; }
+
+.grid { display: grid; grid-template-columns: 1fr 2fr; gap: 1.5rem; }
+.card { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 1.5rem; display: flex; flex-direction: column; align-items: center; }
+.card.wide { align-items: stretch; }
+.card h2 { margin-top: 0; font-size: 1.1rem; color: #8b949e; text-transform: uppercase; letter-spacing: 1px; }
+
+.gauge-container { margin: 2rem 0; }
+.gauge { width: 180px; height: 180px; border-radius: 50%; border: 8px solid; display: flex; justify-content: center; align-items: center; transition: all 0.3s ease; }
+.risk-value { font-size: 3rem; font-weight: 800; }
+.status-text { font-size: 1.1rem; font-weight: 600; }
+
+.ecg-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+.badge { padding: 0.4rem 1rem; border-radius: 20px; font-weight: 600; font-size: 0.9rem; }
+.badge.normal { background: #003322; color: #00ffcc; }
+.badge.alert { background: #3a0000; color: #ff4d4d; animation: pulse 1s infinite; }
+
+.chart-container { flex-grow: 1; width: 100%; background: #0d1117; border-radius: 8px; padding: 1rem; }
+
+@keyframes pulse {
+  0% { opacity: 1; }
+  50% { opacity: 0.5; }
+  100% { opacity: 1; }
+}
+
+/* Add to the bottom of App.css */
+.card.full-width {
+  grid-column: 1 / -1;
+  align-items: flex-start;
+}
+
+.shap-container {
+  width: 100%;
+  margin-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.shap-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 1rem;
+}
+
+.shap-feature {
+  width: 120px;
+  font-weight: 600;
+  color: #c9d1d9;
+}
+
+.shap-bar-bg {
+  flex-grow: 1;
+  height: 12px;
+  background: #0d1117;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.shap-bar-fill {
+  height: 100%;
+  background: #ffa64d;
+  border-radius: 6px;
+  transition: width 0.3s ease;
+}
+
+.shap-impact {
+  width: 60px;
+  text-align: right;
+  color: #ffa64d;
+  font-family: monospace;
+}
